@@ -4,6 +4,8 @@
 
 Muse Lens 在聊天回复末尾列出本次使用的技能、采用的方法和可追溯的原帖链接。一个技能合并了多位作者的方法时，可以按步骤分别查看出处。
 
+**[最新正式版下载（Latest Release）](https://github.com/river1214/Muse-Lens/releases/latest)** · [历史版本](https://github.com/river1214/Muse-Lens/releases)
+
 ## 一句话安装 v2.0.1
 
 复制下面这句话，直接发给 Muse：
@@ -14,7 +16,7 @@ Muse Lens 在聊天回复末尾列出本次使用的技能、采用的方法和�
 
 安装链接固定到了本次已核对的 Git 提交。已有 v1.x 或 v2.0 可以直接升级，原有技能和已登记的来源库会保留。Muse 如出现权限提示，请检查修改范围后再确认。安装包不含可执行脚本。
 
-如果 Muse 无法读取链接，可打开 [Muse-Lens-v2.0.1.md](https://github.com/river1214/Muse-Lens/blob/ab573a88ec19ff5acc05092595fba5744ba9f893/Muse-Lens-v2.0.1.md)，在文件页下载原文，再发给 Muse 并说「安装」。
+如果 Muse 无法读取链接，请打开 [最新版 Release](https://github.com/river1214/Muse-Lens/releases/latest)，下载 Assets 中的 Markdown 安装文件，再发给 Muse 并说「安装」。
 
 安装完成后照常使用 Muse。若当前对话尚未加载新规则，可新开对话测试。
 
@@ -55,3 +57,7 @@ Muse Lens 在聊天回复末尾列出本次使用的技能、采用的方法和�
 安装会备份并更新个人配置 `~/AGENTS.md`，在私人工作区保存按需指南 `~/workspace/muse-lens/guide-v2.0.1.md` 并复用或初始化 `~/workspace/muse-lens/sources.md`。首次补录会检查自定义技能、关联笔记及必要的历史学习消息；升级保留既有索引与进度。后续学习新推文时尝试自动登记。关闭暂停登记和显示；卸载移除全局规则段，保留私人来源库、指南和备份。请勿公开自己的索引、聊天记录或配置备份。
 
 Muse Lens 是第三方 Markdown 规则包。来源栏依赖 Muse 遵守指令和读取可见记录，可能遗漏或误判，无法提供独立的运行时审计。严格要求只输出正文或 JSON 的任务会优先遵守格式要求。安全措施与查询预算是由 Muse 自行遵守的规则，无法在运行时强制执行。v2.0.1 已通过文本结构、旧版升级模拟和链接格式检查，仍需在实际 Muse 环境验证自动触发及兼容性。
+
+## 版本维护
+
+上传新版 Markdown 并更新 README 中固定提交的安装链接后，最后更新 `.github/release-version.txt` 为对应的版本号（例如 `v2.0.1`）。仅这个清单在 `main` 上变更时，GitHub Actions 自动校验并发布对应文件为 Latest。已经存在的历史 Release 和附件不会被覆盖或删除。
