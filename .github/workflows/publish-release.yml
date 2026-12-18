@@ -1,0 +1,92 @@
+name: Publish Muse Lens release
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-version.txt']
+
+# GitHub issues a short-lived token for this repository only.
+permissions: {}
+concurrency:
+  group: muse-lens-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'river1214/Muse-Lens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Validate manifest and publish verified Markdown
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          source_file() {
+            gh api --method GET "repos/$GH_REPO/contents/$1?ref=$GITHUB_SHA" --jq '.content' | base64 --decode
+          }
+          version="$(source_file .github/release-version.txt)"
+          if [[ ! "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || (( ${#version} > 32 )); then
+            echo 'Invalid release version'; exit 1
+          fi
+          asset="Muse-Lens-${version}.md"
+          source_file "$asset" > "$asset"
+          [[ -s "$asset" ]]
+          grep -Fxq "# Muse Lens $version ｜ 安全与轻量化更新" "$asset" || grep -Fq "# Muse Lens $version " "$asset"
+
+          # Refuse to promote an older version over the current latest.
+          latest=""
+          if latest="$(gh api --method GET "repos/$GH_REPO/releases/latest" --jq '.tag_name' 2>latest.err)"; then
+            [[ "$latest" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo 'Unexpected latest tag; review manually'; exit 1; }
+            if [[ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n1)" != "$version" ]]; then
+              echo 'Refusing to promote an older version'; exit 1
+            fi
+          else
+            grep -q 'HTTP 404' latest.err || { cat latest.err >&2; exit 1; }
+            latest=""
+          fi
+
+          # Never overwrite or delete a historical release or asset.
+          gh api --method GET --paginate "repos/$GH_REPO/releases?per_page=100" | jq -cs 'add // []' > releases.json
+          jq -c --arg v "$version" '[.[] | select(.tag_name == $v)]' releases.json > matching.json
+          count="$(jq 'length' matching.json)"
+          [[ "$count" == 0 || "$count" == 1 ]]
+          if [[ "$count" == 0 ]]; then
+            # An orphaned tag is safe to reuse only if it points to this commit.
+            if ref="$(gh api --method GET "repos/$GH_REPO/git/ref/tags/$version" --jq '.object.sha' 2>tag.err)"; then
+              [[ "$ref" == "$GITHUB_SHA" ]] || { echo 'Existing tag points elsewhere'; exit 1; }
+            else
+              grep -q 'HTTP 404' tag.err || { cat tag.err >&2; exit 1; }
+            fi
+            gh release create "$version" "$asset" --repo "$GH_REPO" --draft --target "$GITHUB_SHA" --title "Muse Lens $version" --notes "下载 $asset，发给 Muse 并说「安装」。版本说明及固定链接见仓库 README。"
+          fi
+
+          gh release view "$version" --repo "$GH_REPO" --json isDraft,assets,isPrerelease > release.json
+          draft="$(jq -r '.isDraft' release.json)"
+          [[ "$(jq -r '.isPrerelease' release.json)" == false ]]
+          asset_count="$(jq --arg a "$asset" '[.assets[] | select(.name == $a)] | length' release.json)"
+          if [[ "$asset_count" == 0 && "$draft" == true ]]; then
+            gh release upload "$version" "$asset" --repo "$GH_REPO"
+          elif [[ "$asset_count" != 1 ]]; then
+            echo 'Missing or ambiguous release asset; historical release left untouched'; exit 1
+          fi
+
+          # Publish only after downloading and byte-comparing the asset.
+          mkdir verified
+          gh release download "$version" --repo "$GH_REPO" --pattern "$asset" --dir verified
+          cmp "$asset" "verified/$asset"
+          if [[ "$draft" == true ]]; then
+            gh release edit "$version" --repo "$GH_REPO" --draft=false --latest
+          elif [[ "$latest" != "$version" ]]; then
+            gh release edit "$version" --repo "$GH_REPO" --latest
+          fi
+          [[ "$(gh api --method GET "repos/$GH_REPO/releases/latest" --jq '.tag_name')" == "$version" ]]
+          echo "Verified latest release: $version"
