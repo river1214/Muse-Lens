@@ -4,13 +4,19 @@
 
 Muse Lens 在聊天回复末尾列出本次使用的技能、采用的方法和可追溯的原帖链接。一个技能合并了多位作者的方法时，可以按步骤分别查看出处。
 
-## 安装 v2.0
+## 一句话安装 v2.0
 
-1. 打开 [Muse-Lens-v2.0.md](./Muse-Lens-v2.0.md)，点击 **Download raw file** 下载原文件。
-2. 把这个 Markdown 文件发到你的 Muse 私人对话，发送 **安装**。如出现权限提示，检查修改范围后再确认。
-3. 查看安装报告。若当前对话没有加载新规则，新开对话，照常交给 Muse 一项任务。
+复制下面这句话，直接发给 Muse：
 
-只需这一个文件。已有 v1.x 可直接升级。安装包不含可执行脚本。
+```text
+帮我安装 Muse Lens，读取这个 Markdown 原文并按其中的安装说明完成安装：https://raw.githubusercontent.com/river1214/Muse-Lens/v2.0/Muse-Lens-v2.0.md
+```
+
+Muse 会尝试读取安装包并完成配置。已有 v1.x 可直接升级。如出现权限提示，检查修改范围后再确认。安装包不含可执行脚本。
+
+如果 Muse 无法读取链接，可[下载 Muse-Lens-v2.0.md](https://github.com/river1214/Muse-Lens/releases/download/v2.0/Muse-Lens-v2.0.md)，将文件发给 Muse 并说「安装」。
+
+安装完成后照常使用 Muse。若当前对话尚未加载新规则，可新开一个对话测试。
 
 ## 回复示例
 
